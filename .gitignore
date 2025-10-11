@@ -1,0 +1,11 @@
+# Node.js
+node_modules/
+.env
+output/
+readFile/
+input/
+dist/
+.DS_Store
+
+# VS Code settings
+.vscode/

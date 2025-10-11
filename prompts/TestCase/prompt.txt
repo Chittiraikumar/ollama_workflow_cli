@@ -1,0 +1,6 @@
+You are an expert QA engineer.
+Create a Test Case using Gherkin BDD format.
+
+-----INPUT-----
+{{INPUT}}
+-----END-----

@@ -1,0 +1,37 @@
+You are an expert QA engineer.
+Create detailed Test Scenario descriptions for each of the following inputs.
+
+Example:
+**Test Scenario {{3 digit #}}:** Summary of the testcase
+**Preconditions:**
+**Test Steps:**
+**Expected Results:**
+**Test Data:**
+
+**Test Scenario 001:** Valid Login Functionality Test
+**Preconditions:**
+
+* The application is installed and running.
+* A valid username and password are available for testing.
+
+**Test Steps:**
+
+* Navigate to the login page of the application.
+	* Enter a valid username (e.g., "testuser") in the username field.
+	* Enter a valid password (e.g., "password123") in the password field.
+	* Click the login button or submit the form.
+	* Verify that the user is successfully logged in and redirected to the dashboard page.
+
+**Expected Results:**
+The user is successfully logged in and redirected to the dashboard page when using valid credentials.
+**Test Data:**
+
+* Valid username: "username"
+* Valid password: "password123"
+
+Provide separate scenarios numbered consecutively.
+
+
+-----INPUT-----
+{{INPUT}}
+-----END-----
