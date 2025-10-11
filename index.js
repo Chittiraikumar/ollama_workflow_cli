@@ -1,10 +1,10 @@
 #!/usr/bin/env node
+
 import path from 'path';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import inquirer from 'inquirer';
 import ora from 'ora';
 import { v4 as uuidv4 } from 'uuid';
-
 import { fileExists } from './utils/fileUtils.js';
 import { callOllama } from './utils/ollamaApi.js';
 
@@ -18,7 +18,7 @@ const TASKS = [
   { name: 'QA Signoff', value: 'QASignoff' },
   { name: 'Test Plan', value: 'TestPlan' },
   { name: 'Bug Analysis', value: 'BugAnalysis' },
-  { name: 'Automation Snippet', value: 'AutomationSnippet' }
+  { name: 'Automation Snippet', value: 'AutomationSnippet' },
 ];
 
 // Map task to output extension
@@ -29,10 +29,9 @@ const EXT_MAP = {
   QASignoff: '.doc',
   TestPlan: '.doc',
   BugAnalysis: '.doc',
-  AutomationSnippet: '.json'
+  AutomationSnippet: '.json',
 };
 
-// Extract JSON loosely from response
 function extractJson(text) {
   const jsonMatch = text.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
   if (!jsonMatch) return null;
@@ -45,7 +44,6 @@ function extractJson(text) {
   }
 }
 
-// Pretty print typical test output from JSON for .txt files
 function prettyTestOutput(obj) {
   let txt = '';
   if (obj.summary) txt += `Summary: ${obj.summary}\n\n`;
@@ -53,7 +51,7 @@ function prettyTestOutput(obj) {
     for (const s of obj.bdd) {
       txt += `Scenario: ${s.title}\n`;
       if (s.tags) txt += `Tags: ${s.tags.join(', ')}\n`;
-      txt += `  Given ${s.given}\n  When ${s.when}\n  Then ${s.then}\n\n`;
+      txt += ` Given ${s.given}\n When ${s.when}\n Then ${s.then}\n\n`;
     }
   }
   if (obj.docs) txt += `Notes: ${obj.docs}\n`;
@@ -98,56 +96,75 @@ async function loadOutputFormatter(taskType) {
 async function main() {
   console.log('\n--- Ollama QA Workflow CLI ---\n');
 
-  // Select Task
-  const { taskType } = await inquirer.prompt([
-    {
-      type: 'list',
-      name: 'taskType',
-      message: 'Select the QA task to perform:',
-      choices: TASKS
-    }
-  ]);
+  // Read CLI arguments
+  const args = process.argv.slice(2);
+  let taskType, inputPath, jsonWanted, modelChoice;
 
-  // Input file path
-  const { inputPath } = await inquirer.prompt([
-    {
-      type: 'input',
-      name: 'inputPath',
-      message: 'Enter path to input file (txt or json):',
-      default: 'input.txt'
-    }
-  ]);
+  // Simple CLI args parsing: --task TaskType --input inputPath --json true/false --model modellName --auto (optional)
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--task') taskType = args[i + 1];
+    if (args[i] === '--input') inputPath = args[i + 1];
+    if (args[i] === '--json') jsonWanted = args[i + 1] === 'true';
+    if (args[i] === '--model') modelChoice = args[i + 1];
+  }
+
+  // Validate or prompt for missing inputs
+  if (!taskType || !TASKS.find((t) => t.value === taskType)) {
+    const response = await inquirer.prompt([
+      {
+        type: 'list',
+        name: 'taskType',
+        message: 'Select the QA task to perform:',
+        choices: TASKS,
+      },
+    ]);
+    taskType = response.taskType;
+  }
+
+  if (!inputPath) {
+    const response = await inquirer.prompt([
+      {
+        type: 'input',
+        name: 'inputPath',
+        message: 'Enter path to input file (txt or json):',
+        default: 'input.txt',
+      },
+    ]);
+    inputPath = response.inputPath;
+  }
 
   if (!await fileExists(inputPath)) {
     console.error(`\nERROR: input file not found: ${inputPath}\n`);
     process.exit(1);
   }
 
-  // JSON output prompt (forced true if AutomationSnippet)
-  let jsonWanted = false;
-  if (taskType === 'AutomationSnippet') {
-    jsonWanted = true;
-  } else {
-    const { asJson } = await inquirer.prompt([
-      {
-        type: 'confirm',
-        name: 'asJson',
-        message: 'Do you want JSON format output?',
-        default: false
-      }
-    ]);
-    jsonWanted = asJson;
+  if (typeof jsonWanted === 'undefined') {
+    if (taskType === 'AutomationSnippet') {
+      jsonWanted = true;
+    } else {
+      const response = await inquirer.prompt([
+        {
+          type: 'confirm',
+          name: 'asJson',
+          message: 'Do you want JSON format output?',
+          default: false,
+        },
+      ]);
+      jsonWanted = response.asJson;
+    }
   }
 
-  // Model selection
-  const { modelChoice } = await inquirer.prompt([
-    {
-      type: 'input',
-      name: 'modelChoice',
-      message: 'Model to use:',
-      default: DEFAULT_MODEL
-    }
-  ]);
+  if (!modelChoice) {
+    const response = await inquirer.prompt([
+      {
+        type: 'input',
+        name: 'modelChoice',
+        message: 'Model to use:',
+        default: DEFAULT_MODEL,
+      },
+    ]);
+    modelChoice = response.modelChoice;
+  }
 
   // Read input file content
   const rawInput = await readFile(inputPath, 'utf8');
@@ -186,14 +203,12 @@ async function main() {
   const inputDir = path.dirname(inputPath);
   const outputDir = path.join(inputDir, 'output');
   await mkdir(outputDir, { recursive: true });
-
   const uniqueId = uuidv4().slice(0, 8);
   const outputFilename = `${taskType.toLowerCase()}_${uniqueId}${outputExt}`;
   const outputPath = path.join(outputDir, outputFilename);
 
   // Save output file
   await writeFile(outputPath, toSave, 'utf8');
-
   console.log(`\nOutput saved to: ${outputPath}\n`);
 }
 
