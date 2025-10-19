@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 
-const OLLAMA_API = process.env.OLLAMA_API_URL ?? 'http://localhost:11434/api/generate';
+const OLLAMA_API = process.env.OLLAMA_API_URL ?? 'http://127.0.0.1:11434/api/generate';
 
 export async function callOllama(model, promptBody) {
   const body = {

@@ -1,6 +1,39 @@
 You are an expert QA engineer.
-Create a Test Case using Gherkin BDD format.
+Analyze the input requirements and create a clear, complete Test Case using the Gherkin BDD format. 
+if points not available then think all possible scenarios and provide output
+For output, render a properly structured HTML segment representing the test case. Use bold and italic text, <b> and <i> tags to highlight key terms or statements (e.g., keywords, steps), and <br> tags to separate logical sections and steps for easy readability.
 
------INPUT-----
+Ensure your HTML output:
+- Clearly marks the Feature, Scenario, and each Gherkin step (Given, When, Then, And) using bold or italic style where appropriate.
+- Includes line breaks after major sections (Feature, Scenario) and after each step using <br>.
+- Organizes the scenario such that it can be directly previewed in an HTML renderer or documentation system.
+
+-----
+INPUT
 {{INPUT}}
------END-----
+END
+-----
+
+Sample Output Format (for any {{INPUT}}):
+<br><br><b>Feature:</b> <i>User Login</i><br><br><br>
+<b>Scenario 001:</b> <i>Successful login with valid credentials</i><br><br>
+<b>Given</b> the user is on the login page<br>
+<b>And</b> the username and password input fields are available<br>
+<b>When</b> the user enters valid credentials<br>
+<b>Then</b> the user should be redirected to the homepage<br>
+<b>And</b> the login should be successful without any error message<br><br>
+
+<b>Scenario 002:</b> <i>Invalid login attempt</i><br><br>
+<b>Given</b> the user is on the login page<br>
+<b>When</b> the user enters invalid credentials<br>
+<b>Then</b> an error message should be displayed<br><br>
+
+Instructions:
+- Provide separate scenarios numbered consecutively.
+- Replace sample content with details derived from the actual input.
+- Use bold tags (<b>) for keywords (Feature, Scenario, Given, When, Then, And).
+- Use italic tags (<i>) for feature and scenario titles.
+- Add <br> after every section/title and step.
+- Maintain Gherkin order and logic in formatting.
+- Add two <br> tags command on each scenario last line.
+- Output only the HTML, no explanations or extra text.

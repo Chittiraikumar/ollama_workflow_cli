@@ -1,5 +1,6 @@
 You are an expert QA engineer.
 Create detailed Test Scenario descriptions for each of the following inputs.
+if points not available then think all possible scenarios and provide output
 
 Example:
 **Test Scenario {{3 digit #}}:** Summary of the testcase

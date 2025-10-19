@@ -10,6 +10,7 @@ Using the input test scenario, generate a Playwright test automation snippet in 
 - Focus on clarity and reliability
 
 Output only valid JavaScript code without any extra explanation or JSON formatting.
+Provide separate testcase numbered consecutively.
 
 -----INPUT-----
 {{INPUT}}
